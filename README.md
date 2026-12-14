@@ -8,6 +8,11 @@ The platform provides separate interfaces for students and administrators. Stude
 
 The project also includes an AI service designed to support complaint categorisation, priority detection, and duplicate complaint identification.
 
+## Project Links
+
+- **Live Website:** https://campuscare-web-bq9a.onrender.com/
+- **GitHub Repository:** https://github.com/ri-ya24/campuscare
+
 ## Key Features
 
 ### Student Module
