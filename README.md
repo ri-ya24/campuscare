@@ -1,86 +1,227 @@
-# CampusCare
+# CampusCare – AI-Powered Campus Grievance Management System
 
-AI-powered campus grievance management system (students, admins, department staff).
+## Project Overview
 
+CampusCare is a web-based campus grievance management system designed to make the process of submitting, tracking, and managing student complaints easier and more organised.
+
+The platform provides separate interfaces for students and administrators. Students can submit grievances and track their status, while administrators can manage complaints and monitor grievance-related activities.
+
+The project also includes an AI service designed to support complaint categorisation, priority detection, and duplicate complaint identification.
+
+## Key Features
+
+### Student Module
+- Student registration and login.
+- Student dashboard.
+- Grievance submission.
+- Complaint tracking.
+- View grievance status and updates.
+
+### Admin Module
+- Admin login and dashboard.
+- View and manage submitted grievances.
+- Complaint management.
+- Monitor grievance information.
+
+### AI Integration
+- Complaint categorisation.
+- Priority and severity detection.
+- Duplicate complaint detection.
+- AI service integration for grievance analysis.
+- Dataset-based AI model support.
+
+*Note: The AI dataset and related components are available in the project. The complete AI Insights dashboard analysis and visualisation functionality is still planned for further development.*
+
+## Technology Stack
+
+### Frontend
+- React.js
+- JavaScript
+- HTML
+- CSS
+- Vite
+
+### Backend
+- Python
+- Flask
+- REST API
+
+### Database
+- PostgreSQL
+
+### AI and Machine Learning
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+- Natural Language Processing techniques
+
+### Development and Deployment Tools
+- Visual Studio Code
+- Git and GitHub
+- Render
+- PostgreSQL
+
+## Project Structure
+
+The project is organised into separate frontend, backend, and AI service components.
+
+```text
+CampusCare/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   │   ├── student/
+│   │   │   └── admin/
+│   │   └── config/
+│   └── package.json
+│
+├── backend/
+│   └── Backend application files
+│
+├── ai_service/
+│   ├── app.py
+│   ├── train_model.py
+│   ├── requirements.txt
+│   ├── campuscare_grievances_dataset.csv
+│   └── models/
+│
+└── README.md
 ```
-campuscare/
-├── frontend/     React + Vite + Tailwind (static site)
-├── backend/      Node.js + Express + PostgreSQL REST API
-├── ai_service/   Python + Flask ML service (department / category / priority / duplicates)
-├── render.yaml   One-click Render blueprint (DB + 3 services)
-└── docker-compose.yml   Whole stack on a single machine
-```
 
-How they talk: `browser → frontend → backend (/api/*) → ai_service` and `backend → PostgreSQL`.
-The browser only ever talks to the backend; the AI service is called server-to-server.
+## Installation and Setup Guide
 
-## Environment variables
+### Prerequisites
 
-| Service | Variable | Purpose |
-|---|---|---|
-| frontend | `VITE_API_URL` | Public URL of the backend (build-time) |
-| backend | `DATABASE_URL` *(or `DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD`)* | PostgreSQL |
-| backend | `JWT_SECRET` | ≥ 32 random chars (required) |
-| backend | `CLIENT_URL` | Allowed frontend origin(s), comma-separated, no trailing slash |
-| backend | `AI_SERVICE_URL` | URL of the AI service |
-| backend | `NODE_ENV=production`, `PORT` | Enables DB SSL; port (platforms set `PORT`) |
-| ai_service | `PORT` | Set by the platform |
+Install the following tools before setting up the project:
 
-Templates: `frontend/.env.example`, `backend/.env.example`, `.env.example` (docker-compose).
+- Node.js and npm
+- Python
+- PostgreSQL
+- Git
+- Visual Studio Code
 
-## Run locally
+### Step 1: Clone the Repository
 
 ```bash
-# 1. AI service (http://127.0.0.1:8000)
-cd ai_service && python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt && python train_model.py && python app.py
-
-# 2. Backend (http://localhost:5000) – needs a local Postgres database
-cd backend && cp .env.example .env     # fill in DB + JWT_SECRET
-npm install && npm run db:setup        # creates tables + demo accounts
-npm run dev
-
-# 3. Frontend (http://localhost:5173)
-cd frontend && cp .env.example .env && npm install && npm run dev
+git clone https://github.com/ri-ya24/campuscare.git
 ```
 
-## Deploy option A: Render (simplest)
-
-1. Push this folder to GitHub.
-2. Render → **New → Blueprint** → select the repo (uses `render.yaml`). It creates the Postgres DB, AI service, API and static site.
-3. When prompted, or afterwards under each service's *Environment*, set:
-   - `campuscare-web` → `VITE_API_URL` = `https://<campuscare-api>.onrender.com`
-   - `campuscare-api` → `CLIENT_URL` = `https://<campuscare-web>.onrender.com`
-   - `campuscare-api` → `AI_SERVICE_URL` = `https://<campuscare-ai>.onrender.com`
-4. Redeploy `campuscare-web` after setting `VITE_API_URL` (it is baked in at build time).
-5. Tables are created automatically on every API start (`npm run db:migrate`, idempotent).
-6. Optional demo data: Render shell on the API service → `npm run db:seed`. **Change the demo passwords first** (see `backend/seed.js`) or create real users instead.
-
-Free-tier note: free web services sleep after ~15 min idle; the first request can take 30–60 s. Submitting a grievance still works if the AI service is asleep (AI suggestions are skipped).
-
-## Deploy option B: split hosting
-
-- **Frontend** → Vercel / Netlify / Cloudflare Pages: root directory `frontend`, build `npm run build`, output `dist`, env `VITE_API_URL`. SPA rewrites are already included (`vercel.json`, `netlify.toml`, `public/_redirects`).
-- **Backend** → Render / Railway / Fly.io (root `backend`, start `npm start`, run `npm run db:migrate` once per deploy) with a managed Postgres (Neon, Supabase, Render, Railway).
-- **AI service** → Render / Railway / Fly.io (root `ai_service`; build `pip install -r requirements.txt && python train_model.py`; start `gunicorn app:app --bind 0.0.0.0:$PORT`). Each of the three folders also has a `Dockerfile` where applicable.
-- **GitHub Pages** (frontend only): enable Pages → *GitHub Actions*, set repo variable `VITE_API_URL`; workflow `.github/workflows/deploy-frontend-github-pages.yml`.
-
-## Deploy option C: Docker (VPS)
+Move into the project directory:
 
 ```bash
-cp .env.example .env   # set DB_PASSWORD, JWT_SECRET, CLIENT_URL, PUBLIC_API_URL
-docker compose up -d --build
-docker compose exec backend node seed.js   # optional demo accounts
+cd campuscare
 ```
-Frontend on :8080, API on :5000. Put a reverse proxy with HTTPS (Caddy / Nginx) in front for a real domain, and set `CLIENT_URL` / `PUBLIC_API_URL` to the HTTPS URLs.
 
-## Health checks
+### Step 2: Frontend Setup
 
-- Backend: `GET /api/health`
-- AI service: `GET /health`
+Navigate to the frontend directory:
 
-## Demo accounts (after `npm run db:seed`)
+```bash
+cd frontend
+```
 
-`student@campuscare.demo`, `admin@campuscare.demo`, `department@campuscare.demo`, `maintenance@campuscare.demo`, `library@campuscare.demo`, … Passwords are in `backend/seed.js`. Do not leave them on a public deployment.
+Install the required dependencies:
 
-More about the features: [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md).
+```bash
+npm install
+```
+
+Configure the frontend environment variables according to the project's environment configuration.
+
+Start the development server using the script defined in `package.json`.
+
+### Step 3: Backend Setup
+
+Navigate to the backend directory and create a Python virtual environment.
+
+```bash
+python -m venv venv
+```
+
+Activate the environment on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Install the backend dependencies using its requirements file, if provided.
+
+Configure the database connection and required environment variables before starting the backend application.
+
+### Step 4: Database Setup
+
+- Install and configure PostgreSQL.
+- Create the required project database.
+- Configure the database connection details.
+- Ensure the backend can connect to PostgreSQL.
+
+### Step 5: AI Service Setup
+
+Navigate to the `ai_service` directory:
+
+```bash
+cd ai_service
+```
+
+Install the required Python libraries:
+
+```bash
+pip install -r requirements.txt
+```
+
+The AI service contains the dataset, model-training code, and API application required for AI-related functionality.
+
+Configure the required environment variables and start the service using the project's application configuration.
+
+## AI Features
+
+CampusCare includes an AI integration component intended to make grievance management more efficient.
+
+The planned AI capabilities include:
+
+- **Complaint Categorisation:** Identifying the appropriate category for a submitted complaint.
+- **Priority Detection:** Identifying the priority level of a grievance.
+- **Duplicate Detection:** Identifying complaints that may describe similar issues.
+- **AI Insights:** Analysing grievance data to generate useful administrative insights.
+
+The AI dataset and supporting components are present in the project. However, the complete AI Insights analysis, data processing, and dashboard visualisation are not yet fully operational.
+
+## Deployment
+
+The project is deployed using Render.
+
+The deployment is organised into separate services for the frontend, backend API, and AI service.
+
+GitHub is used for source-code management and version control. Changes pushed to the repository can be used to update the deployed application through the configured deployment process.
+
+## Phase II – Future Work
+
+The following improvements are planned for the next phase of development:
+
+### AI Insights Implementation
+- Complete the working of the AI Insights dashboard.
+- Connect the available grievance dataset with the analysis pipeline.
+- Implement functional data processing and analysis.
+- Display grievance statistics through charts and visualisations.
+- Generate insights related to complaint categories, priority levels, and departments.
+- Improve the use of AI-generated information for administrative decision-making.
+
+### Other Improvements
+- Testing and error correction.
+- UI/UX improvement.
+- Improvement of existing features.
+
+## Team Members and Responsibilities
+
+| Team Member | Work and Responsibilities |
+|---|---|
+| **Saumya Singh** | Project planning and coordination; Backend development |
+| **Riya Singh** | PostgreSQL database management; Development of AI features; Complaint categorisation, priority and duplicate detection |
+| **Khushi** | Frontend development; Student dashboard; Grievance submission and tracking |
+| **Neha Rawat** | Admin dashboard; Complaint management; Website deployment and hosting |
+
+## License
+This project is developed for academic and educational purposes.
