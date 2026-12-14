@@ -24,17 +24,8 @@ python train_model.py
 python app.py
 ```
 
-The API runs at `http://127.0.0.1:8000` (set `HOST`/`PORT` to change; production uses gunicorn, see `Dockerfile`).
+The API runs at `http://127.0.0.1:8000`.
 - `GET /health`
-- `GET /dataset-metadata`
 - `POST /predict` with JSON body: `{"description":"Campus Wi-Fi is not working in the computer lab"}`
 
 The model uses TF-IDF text features and Logistic Regression. Predictions are advisory, not final decisions.
-
-
-## Dataset provenance
-The `source` column distinguishes `original` examples from `synthetic` examples.
-The supplied dataset currently contains 360 rows labelled `synthetic` and zero
-rows labelled `original`. These generated examples are training data only and
-must not be represented as actual student grievances. Live grievance records
-are stored separately in PostgreSQL with `dataset_source='live'`.

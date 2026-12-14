@@ -1,20 +1,17 @@
-﻿from pathlib import Path
+
+from pathlib import Path
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import joblib
-import os
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 MODEL_PATH = ROOT / "models" / "campuscare_models.joblib"
 
 app = Flask(__name__)
-# The Node backend calls this service server-to-server, so browser CORS is only
-# needed for local debugging. Set CORS_ORIGINS (comma-separated) to enable it.
-_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
-if _origins:
-    CORS(app, origins=_origins)
+CORS(app)
 
 models = None
 
@@ -52,46 +49,27 @@ def find_duplicates(description, existing_grievances):
     if not valid_records:
         return []
 
-    descriptions = [description.strip()] + [
+    descriptions = [description] + [
         item["description"].strip() for item in valid_records
     ]
 
+    vectorizer = TfidfVectorizer(
+        ngram_range=(1, 2),
+        stop_words="english"
+    )
+
     try:
-        # Word-level similarity
-        word_vectorizer = TfidfVectorizer(
-            ngram_range=(1, 2),
-            stop_words="english",
-            sublinear_tf=True
-        )
-
-        word_vectors = word_vectorizer.fit_transform(descriptions)
-        word_scores = cosine_similarity(
-            word_vectors[0:1], word_vectors[1:]
-        ).flatten()
-
-        # Character-level similarity helps match different wording
-        char_vectorizer = TfidfVectorizer(
-            analyzer="char_wb",
-            ngram_range=(3, 5),
-            sublinear_tf=True
-        )
-
-        char_vectors = char_vectorizer.fit_transform(descriptions)
-        char_scores = cosine_similarity(
-            char_vectors[0:1], char_vectors[1:]
-        ).flatten()
-
+        vectors = vectorizer.fit_transform(descriptions)
+        scores = cosine_similarity(vectors[0:1], vectors[1:]).flatten()
     except ValueError:
         return []
 
     matches = []
 
-    for record, word_score, char_score in zip(
-        valid_records, word_scores, char_scores
-    ):
-        similarity = float((word_score * 0.6) + (char_score * 0.4))
+    for record, score in zip(valid_records, scores):
+        similarity = float(score)
 
-        if similarity >= 0.25:
+        if similarity >= 0.40:
             matches.append({
                 "grievanceId": record.get("id"),
                 "similarity": round(similarity, 3),
@@ -115,35 +93,32 @@ def health():
     })
 
 
+
+
 @app.get("/dataset-metadata")
 def dataset_metadata():
+    """Metadata for the synthetic training dataset; separate from live grievances."""
+    dataset_path = ROOT / "campuscare_grievances_dataset.csv"
     try:
-        import pandas as pd
-
-        loaded = load_models()
-        info = loaded.get("training_metadata", {})
-
-        df = pd.read_csv(ROOT / "university_complaints.csv")
+        df = pd.read_csv(dataset_path)
+        required = ["description", "category", "department", "priority", "source"]
+        missing = [column for column in required if column not in df.columns]
+        if missing:
+            return jsonify({"success": False, "message": "Dataset columns missing: " + ", ".join(missing)}), 500
 
         return jsonify({
             "success": True,
-            "datasetName": "University Students Complaints Dataset",
-            "totalRows": int(info.get("dataset_rows", len(df))),
-            "sourceCounts": info.get("source_counts", {"public_dataset": len(df)}),
-            "categoryCounts": df["Category"].value_counts().to_dict(),
-            "severityCounts": df["Severity"].value_counts().to_dict(),
-            "departmentCounts": df["Primary_Department"].value_counts().to_dict(),
-            "warning": info.get(
-                "warning",
-                "Public dataset; real-world provenance has not been independently verified."
-            )
+            "datasetName": "CampusCare Synthetic Grievance Dataset",
+            "totalRows": int(len(df)),
+            "sourceCounts": df["source"].fillna("synthetic").value_counts().to_dict(),
+            "categoryCounts": df["category"].fillna("Other").value_counts().to_dict(),
+            "severityCounts": df["priority"].fillna("Unclassified").value_counts().to_dict(),
+            "departmentCounts": df["department"].fillna("Unassigned").value_counts().to_dict(),
+            "warning": "Synthetic demonstration data only; these are not real student complaints."
         })
-
-    except FileNotFoundError as exc:
-        return jsonify({"success": False, "message": str(exc)}), 503
-    except Exception:
+    except Exception as exc:
         app.logger.exception("Dataset metadata failed")
-        return jsonify({"success": False, "message": "Unable to load dataset metadata."}), 500
+        return jsonify({"success": False, "message": "Unable to read synthetic training dataset."}), 500
 
 @app.post("/predict")
 def predict():
@@ -219,8 +194,7 @@ def predict():
 
 if __name__ == "__main__":
     app.run(
-        host=os.environ.get("HOST", "127.0.0.1"),
-        port=int(os.environ.get("PORT", "8000")),
+        host="0.0.0.0",
+        port=8000,
         debug=False
     )
-
