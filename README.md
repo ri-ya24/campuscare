@@ -7,6 +7,7 @@ The system provides separate interfaces for students, administrators, and depart
 ## 🚀 Key Features
 
 ### 1. Student Portal
+
 - Secure student authentication and login.
 - Submit campus grievances through an online form.
 - Receive AI-powered category and department suggestions.
@@ -14,6 +15,7 @@ The system provides separate interfaces for students, administrators, and depart
 - Check grievance status and administrative responses.
 
 ### 2. AI-Powered Grievance Analysis
+
 - Automatic grievance department prediction.
 - AI-based category classification.
 - Priority prediction (High, Medium, Low).
@@ -21,12 +23,14 @@ The system provides separate interfaces for students, administrators, and depart
 - Live AI suggestions while students write grievance descriptions.
 
 ### 3. Duplicate Grievance Detection
+
 - Identifies potentially similar complaints.
 - Uses TF-IDF vectorization and cosine similarity.
 - Compares new complaints against existing database grievances.
 - Displays matching grievance descriptions and similarity scores.
 
 ### 4. Admin Dashboard
+
 - View and manage submitted grievances.
 - Monitor grievance statistics.
 - Access AI-powered insights.
@@ -35,12 +39,14 @@ The system provides separate interfaces for students, administrators, and depart
 - Monitor pending and verified grievances.
 
 ### 5. Department Management
+
 - Department-wise grievance management.
 - View assigned complaints.
 - Track grievance progress.
 - Update complaint status and responses.
 
 ### 6. Dataset Analytics
+
 - View grievance dataset statistics.
 - Monitor category and department distributions.
 - Distinguish between original, synthetic training, and live grievance data.
@@ -51,6 +57,7 @@ The system provides separate interfaces for students, administrators, and depart
 CampusCare integrates a Python-based Machine Learning service with the Node.js backend.
 
 The AI service performs:
+
 - Department classification.
 - Category prediction.
 - Priority prediction.
@@ -63,7 +70,7 @@ The Flask API provides prediction services to the main application through HTTP 
 
 ## 🛠️ Technologies Used
 
-| Category | Technologies |
+| **Category** | **Technologies** |
 |---|---|
 | Frontend | React.js, Vite, JavaScript |
 | Backend | Node.js, Express.js |
@@ -173,9 +180,9 @@ python -m venv .venv
 
 Activate the virtual environment.
 
-Windows:
+**Windows:**
 
-```powershell
+```bash
 .venv\Scripts\activate
 ```
 
@@ -273,16 +280,25 @@ Synthetic demo records are maintained separately from live student grievances to
 - Advanced reporting and analytics.
 - Deployment on cloud infrastructure.
 
-## 👩‍💻 Developer
+## 👩‍💻 Development Team
 
-**Riya Singh**
+| **Member** | **Role** |
+|---|---|
+| **Saumya Singh** | Backend Developer |
+| **Riya Singh** | Database & AI Developer |
+| **Khushi** | Frontend Developer |
+| **Neha** | Testing & Documentation |
 
-Bachelor of Computer Applications (BCA-NEP)  
-University of Lucknow
+### Project Guide
 
-**GitHub Repository:**  
-https://github.com/ri-ya24/campuscare
+**Guide:** Er. Namita Srivastava  
+**Department:** Department of Computer Applications  
+**Institution:** Faculty of Engineering and Technology, University of Lucknow, Lucknow  
+**Academic Session:** 2026–27
 
 ---
 
-*CampusCare – Making campus grievance management smarter, simpler, and more transparent through Artificial Intelligence.*
+## 📜 License
+
+This project is developed for academic purposes at the University of Lucknow. All rights reserved by the project team unless stated otherwise.
+
