@@ -22,7 +22,7 @@ function generateGrievanceId() {
 // Get AI recommendation without blocking grievance submission
 async function getAIPrediction(description, existingGrievances = []) {
   try {
-    const response = await fetch('http://127.0.0.1:8000/predict', {
+    const response = await fetch(`${process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000'}/predict`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

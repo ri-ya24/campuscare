@@ -24,8 +24,9 @@ python train_model.py
 python app.py
 ```
 
-The API runs at `http://127.0.0.1:8000`.
+The API runs at `http://127.0.0.1:8000` (set `HOST`/`PORT` to change; production uses gunicorn, see `Dockerfile`).
 - `GET /health`
+- `GET /dataset-metadata`
 - `POST /predict` with JSON body: `{"description":"Campus Wi-Fi is not working in the computer lab"}`
 
 The model uses TF-IDF text features and Logistic Regression. Predictions are advisory, not final decisions.

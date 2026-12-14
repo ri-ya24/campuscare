@@ -34,7 +34,7 @@ router.post('/predict', async (req, res) => {
     }))
 
     // Call Python AI service
-    const response = await fetch('http://127.0.0.1:8000/predict', {
+    const response = await fetch(`${process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000'}/predict`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -67,7 +67,7 @@ router.post('/predict', async (req, res) => {
 
 router.get('/dataset-metadata', authenticateToken, authorizeRoles('admin'), async (req, res) => {
   try {
-    const response = await fetch('http://127.0.0.1:8000/dataset-metadata', {
+    const response = await fetch(`${process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000'}/dataset-metadata`, {
       signal: AbortSignal.timeout(8000),
     })
     const result = await response.json()

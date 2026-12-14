@@ -1,304 +1,86 @@
-# CampusCare – AI-Powered Campus Grievance Management System
+# CampusCare
 
-CampusCare is a web-based campus grievance management system designed to simplify and improve the process of submitting, tracking, managing, and resolving student complaints. It integrates Artificial Intelligence to provide intelligent grievance classification, priority prediction, and duplicate complaint detection.
+AI-powered campus grievance management system (students, admins, department staff).
 
-The system provides separate interfaces for students, administrators, and department staff, helping educational institutions manage campus-related issues more efficiently and transparently.
-
-## 🚀 Key Features
-
-### 1. Student Portal
-
-- Secure student authentication and login.
-- Submit campus grievances through an online form.
-- Receive AI-powered category and department suggestions.
-- View and track submitted grievances.
-- Check grievance status and administrative responses.
-
-### 2. AI-Powered Grievance Analysis
-
-- Automatic grievance department prediction.
-- AI-based category classification.
-- Priority prediction (High, Medium, Low).
-- Confidence scores for AI predictions.
-- Live AI suggestions while students write grievance descriptions.
-
-### 3. Duplicate Grievance Detection
-
-- Identifies potentially similar complaints.
-- Uses TF-IDF vectorization and cosine similarity.
-- Compares new complaints against existing database grievances.
-- Displays matching grievance descriptions and similarity scores.
-
-### 4. Admin Dashboard
-
-- View and manage submitted grievances.
-- Monitor grievance statistics.
-- Access AI-powered insights.
-- Review AI predictions.
-- Verify AI-suggested categories and possible duplicate matches.
-- Monitor pending and verified grievances.
-
-### 5. Department Management
-
-- Department-wise grievance management.
-- View assigned complaints.
-- Track grievance progress.
-- Update complaint status and responses.
-
-### 6. Dataset Analytics
-
-- View grievance dataset statistics.
-- Monitor category and department distributions.
-- Distinguish between original, synthetic training, and live grievance data.
-- Maintain data provenance for AI analysis.
-
-## 🧠 AI Integration
-
-CampusCare integrates a Python-based Machine Learning service with the Node.js backend.
-
-The AI service performs:
-
-- Department classification.
-- Category prediction.
-- Priority prediction.
-- Prediction confidence calculation.
-- Duplicate grievance detection using TF-IDF and cosine similarity.
-
-The trained machine learning models are stored in the `ai_service/models/` directory.
-
-The Flask API provides prediction services to the main application through HTTP requests.
-
-## 🛠️ Technologies Used
-
-| **Category** | **Technologies** |
-|---|---|
-| Frontend | React.js, Vite, JavaScript |
-| Backend | Node.js, Express.js |
-| Database | PostgreSQL |
-| AI / Machine Learning | Python, Scikit-learn |
-| AI API | Flask |
-| Data Processing | Pandas, NumPy |
-| NLP | TF-IDF, Cosine Similarity |
-| API Communication | REST API |
-| Version Control | Git, GitHub |
-
-## 📁 Project Structure
-
-```text
+```
 campuscare/
-│
-├── ai_service/
-│   ├── models/
-│   │   └── campuscare_models.joblib
-│   ├── app.py
-│   ├── train_model.py
-│   ├── requirements.txt
-│   ├── campuscare_grievances_dataset.csv
-│   └── README.md
-│
-├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── database/
-│   │   └── migrations/
-│   ├── middleware/
-│   ├── routes/
-│   ├── seed.js
-│   ├── seed_ai_demo.js
-│   ├── server.js
-│   └── package.json
-│
-├── public/
-│
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── context/
-│   ├── pages/
-│   ├── App.jsx
-│   └── main.jsx
-│
-├── .gitignore
-├── package.json
-├── vite.config.js
-└── README.md
+├── frontend/     React + Vite + Tailwind (static site)
+├── backend/      Node.js + Express + PostgreSQL REST API
+├── ai_service/   Python + Flask ML service (department / category / priority / duplicates)
+├── render.yaml   One-click Render blueprint (DB + 3 services)
+└── docker-compose.yml   Whole stack on a single machine
 ```
 
-## ⚙️ Installation and Setup
+How they talk: `browser → frontend → backend (/api/*) → ai_service` and `backend → PostgreSQL`.
+The browser only ever talks to the backend; the AI service is called server-to-server.
 
-### Prerequisites
+## Environment variables
 
-Install the following before running the project:
+| Service | Variable | Purpose |
+|---|---|---|
+| frontend | `VITE_API_URL` | Public URL of the backend (build-time) |
+| backend | `DATABASE_URL` *(or `DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD`)* | PostgreSQL |
+| backend | `JWT_SECRET` | ≥ 32 random chars (required) |
+| backend | `CLIENT_URL` | Allowed frontend origin(s), comma-separated, no trailing slash |
+| backend | `AI_SERVICE_URL` | URL of the AI service |
+| backend | `NODE_ENV=production`, `PORT` | Enables DB SSL; port (platforms set `PORT`) |
+| ai_service | `PORT` | Set by the platform |
 
-- Node.js and npm
-- Python 3.x
-- PostgreSQL
-- Git
+Templates: `frontend/.env.example`, `backend/.env.example`, `.env.example` (docker-compose).
 
-### 1. Clone the Repository
+## Run locally
 
 ```bash
-git clone https://github.com/ri-ya24/campuscare.git
-cd campuscare
-```
+# 1. AI service (http://127.0.0.1:8000)
+cd ai_service && python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt && python train_model.py && python app.py
 
-### 2. Install Frontend Dependencies
-
-```bash
-npm install
-```
-
-### 3. Install Backend Dependencies
-
-```bash
-cd backend
-npm install
-```
-
-Configure the backend environment variables using the provided `.env.example` file. Add your local PostgreSQL connection details and other required configuration values.
-
-### 4. Configure PostgreSQL
-
-Create a PostgreSQL database named:
-
-```sql
-CREATE DATABASE campuscare_db;
-```
-
-Configure your database connection in the backend environment file.
-
-Run the required database schema and AI migration files using PostgreSQL.
-
-### 5. Setup Python AI Service
-
-Open another terminal:
-
-```bash
-cd ai_service
-python -m venv .venv
-```
-
-Activate the virtual environment.
-
-**Windows:**
-
-```bash
-.venv\Scripts\activate
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Start the AI service:
-
-```bash
-python app.py
-```
-
-The AI service runs at:
-
-```text
-http://127.0.0.1:8000
-```
-
-### 6. Run the Backend
-
-Open another terminal:
-
-```bash
-cd backend
-npm start
-```
-
-The backend runs at:
-
-```text
-http://localhost:5000
-```
-
-### 7. Run the Frontend
-
-Open another terminal from the project root:
-
-```bash
+# 2. Backend (http://localhost:5000) – needs a local Postgres database
+cd backend && cp .env.example .env     # fill in DB + JWT_SECRET
+npm install && npm run db:setup        # creates tables + demo accounts
 npm run dev
+
+# 3. Frontend (http://localhost:5173)
+cd frontend && cp .env.example .env && npm install && npm run dev
 ```
 
-Open the local development URL displayed by Vite, usually:
+## Deploy option A: Render (simplest)
 
-```text
-http://localhost:5173
+1. Push this folder to GitHub.
+2. Render → **New → Blueprint** → select the repo (uses `render.yaml`). It creates the Postgres DB, AI service, API and static site.
+3. When prompted, or afterwards under each service's *Environment*, set:
+   - `campuscare-web` → `VITE_API_URL` = `https://<campuscare-api>.onrender.com`
+   - `campuscare-api` → `CLIENT_URL` = `https://<campuscare-web>.onrender.com`
+   - `campuscare-api` → `AI_SERVICE_URL` = `https://<campuscare-ai>.onrender.com`
+4. Redeploy `campuscare-web` after setting `VITE_API_URL` (it is baked in at build time).
+5. Tables are created automatically on every API start (`npm run db:migrate`, idempotent).
+6. Optional demo data: Render shell on the API service → `npm run db:seed`. **Change the demo passwords first** (see `backend/seed.js`) or create real users instead.
+
+Free-tier note: free web services sleep after ~15 min idle; the first request can take 30–60 s. Submitting a grievance still works if the AI service is asleep (AI suggestions are skipped).
+
+## Deploy option B: split hosting
+
+- **Frontend** → Vercel / Netlify / Cloudflare Pages: root directory `frontend`, build `npm run build`, output `dist`, env `VITE_API_URL`. SPA rewrites are already included (`vercel.json`, `netlify.toml`, `public/_redirects`).
+- **Backend** → Render / Railway / Fly.io (root `backend`, start `npm start`, run `npm run db:migrate` once per deploy) with a managed Postgres (Neon, Supabase, Render, Railway).
+- **AI service** → Render / Railway / Fly.io (root `ai_service`; build `pip install -r requirements.txt && python train_model.py`; start `gunicorn app:app --bind 0.0.0.0:$PORT`). Each of the three folders also has a `Dockerfile` where applicable.
+- **GitHub Pages** (frontend only): enable Pages → *GitHub Actions*, set repo variable `VITE_API_URL`; workflow `.github/workflows/deploy-frontend-github-pages.yml`.
+
+## Deploy option C: Docker (VPS)
+
+```bash
+cp .env.example .env   # set DB_PASSWORD, JWT_SECRET, CLIENT_URL, PUBLIC_API_URL
+docker compose up -d --build
+docker compose exec backend node seed.js   # optional demo accounts
 ```
+Frontend on :8080, API on :5000. Put a reverse proxy with HTTPS (Caddy / Nginx) in front for a real domain, and set `CLIENT_URL` / `PUBLIC_API_URL` to the HTTPS URLs.
 
-## 🔄 System Workflow
+## Health checks
 
-1. A student logs into the CampusCare application.
-2. The student enters a grievance description.
-3. The frontend sends the description to the backend.
-4. The backend communicates with the Python AI service.
-5. The AI service predicts the grievance category, department, and priority.
-6. The duplicate detection module compares the complaint with existing grievances.
-7. The grievance and relevant AI results are stored in PostgreSQL.
-8. Administrators review, manage, and verify AI-generated suggestions.
-9. Department staff handle assigned grievances and update their progress.
+- Backend: `GET /api/health`
+- AI service: `GET /health`
 
-## 📊 Dataset and Data Provenance
+## Demo accounts (after `npm run db:seed`)
 
-CampusCare maintains separate data sources for model training, testing, and actual application usage.
+`student@campuscare.demo`, `admin@campuscare.demo`, `department@campuscare.demo`, `maintenance@campuscare.demo`, `library@campuscare.demo`, … Passwords are in `backend/seed.js`. Do not leave them on a public deployment.
 
-- **Training Dataset:** Used for training and developing the machine learning models.
-- **Synthetic Demo Data:** Sample complaints used to demonstrate and test system functionality.
-- **Live Grievance Data:** Complaints submitted through the actual student application.
-
-Synthetic demo records are maintained separately from live student grievances to avoid mixing test data with actual application records.
-
-## 🔐 Security and Configuration
-
-- Environment variables are used for sensitive configuration.
-- Database credentials are not included in the repository.
-- Authentication and protected routes help restrict access.
-- Administrative verification supports human review of AI suggestions.
-
-## 🎯 Project Objectives
-
-- Digitize the campus grievance submission process.
-- Reduce manual grievance classification.
-- Improve complaint prioritization.
-- Identify potentially duplicate complaints.
-- Provide transparent grievance tracking.
-- Help administrators make informed decisions using AI insights.
-
-## 🔮 Future Scope
-
-- Email and notification integration.
-- Advanced multilingual grievance processing.
-- Improved NLP-based semantic similarity detection.
-- Real-time grievance status notifications.
-- Advanced reporting and analytics.
-- Deployment on cloud infrastructure.
-
-## 👩‍💻 Development Team
-
-| **Member** | **Role** |
-|---|---|
-| **Saumya Singh** | Backend Developer |
-| **Riya Singh** | Database & AI Developer |
-| **Khushi** | Frontend Developer |
-| **Neha** | Testing & Documentation |
-
-### Project Guide
-
-**Guide:** Er. Namita Srivastava  
-**Department:** Department of Computer Applications  
-**Institution:** Faculty of Engineering and Technology, University of Lucknow, Lucknow  
-**Academic Session:** 2026–27
-
----
-
-## 📜 License
-
-This project is developed for academic purposes at the University of Lucknow. All rights reserved by the project team unless stated otherwise.
-
+More about the features: [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md).
