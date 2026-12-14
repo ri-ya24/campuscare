@@ -4,7 +4,7 @@ import { AuthContext } from './AuthContext'
 import { GrievanceContext } from './GrievanceContext'
 import { useContext } from 'react'
 
-const API_URL = 'http://localhost:5000/api/grievances'
+const API_URL = `${import.meta.env.VITE_API_URL}/api/grievances`
 
 function formatGrievance(item) {
   return {

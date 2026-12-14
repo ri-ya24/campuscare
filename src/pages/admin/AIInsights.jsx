@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BrainCircuit, RefreshCw, ShieldCheck, AlertTriangle } from 'lucide-react'
 
-const API = 'http://localhost:5000/api/ai'
+const API = `${import.meta.env.VITE_API_URL}/api/ai`
 
 export default function AIInsights() {
   const [data, setData] = useState(null)
