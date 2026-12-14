@@ -5,6 +5,8 @@ import { AuthContext } from './AuthContext'
 const SESSION_KEY = 'campuscare_session'
 const TOKEN_KEY = 'campuscare_token'
 
+const API_URL = 'https://campuscare-1-pos2.onrender.com'
+
 const demoAccounts = [
   {
     id: 'DEP-001',
@@ -66,7 +68,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password, role) => {
     try {
-      const response = await fetch('http://localhost:5000/api/auth/login', {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
