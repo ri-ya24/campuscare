@@ -70,7 +70,7 @@ app.use((err, req, res, next) => {
 })
 
 // Start server
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log('------------------------------------')
   console.log('CampusCare Backend Server')
   console.log(`Server running on http://localhost:${PORT}`)
